@@ -17,25 +17,21 @@ tags:
 draft: false
 ---
 
-Let's be honest.
+Deploying from the dashboard is honestly fine the first time.
 
-Half of us deploy by opening the dashboard and clicking things until it works.
+The problem is the second time. You can't quite remember which options you picked so you just end up clicking around again until it looks right.
 
-Then two weeks later we have to do it again and we can't remember which things we clicked.
+With the Rumpty CLI you basically deploy with one command. Then next time you just run that same command again and get the same result.
 
-The Rumpty CLI fixes that. You type one command and your folder is live on a real URL.
-
-Same command next time. Same result. No guessing.
-
-This guide takes you from nothing to a live app in about ten minutes. Then we'll update it, break it on purpose and roll it back.
+In this guide we'll go from nothing to a live app in about ten minutes. After that we'll update it, roll it back and clean up after ourselves.
 
 ## What you need
 
 A RumptyCloud account with at least one workspace.
 
-A terminal. Any terminal. Yes even the one you keep closing by accident.
+A terminal. Any one works really.
 
-A CLI version newer than v1.2.0 because that's when folder deploys arrived. Don't worry the install below gets you the latest one.
+CLI version v1.2.0 or newer since that's when folder deploys were added. You don't really need to worry about this though because the install below gets you the latest version anyway.
 
 ## Step 1. Install the CLI
 
@@ -51,7 +47,7 @@ On Windows open PowerShell and run this
 irm https://get.rumptycloud.com/install.ps1 | iex
 ```
 
-The installer checks the download before it installs anything. So no you are not piping a mystery file into your machine. Well you are but it's a verified mystery.
+The installer checks the download is legit before it installs anything so you're not just running some random file.
 
 Now check it worked
 
@@ -59,9 +55,9 @@ Now check it worked
 rumpty --version
 ```
 
-If you get a version number you're good.
+If you see a version number you're good.
 
-If you get `command not found` close the terminal and open a new one. It's always the terminal you forgot to restart.
+If you get `command not found` don't panic. Just close your terminal and open a new one. The terminal you already had open doesn't know about the new install yet and this one gets everybody.
 
 ## Step 2. Log in
 
@@ -71,15 +67,15 @@ rumpty login
 
 The CLI shows you a code and opens your browser.
 
-Check the code in the browser matches the one in your terminal. Click **Approve sign-in**. Done.
+Make sure the code in the browser matches the one in your terminal. Then click **Approve sign-in** and you're in.
 
 Your terminal will say `Logged in as` followed by your username.
 
-If the browser refuses to open run `rumpty login --no-browser` and open the link yourself.
+If the browser doesn't open run `rumpty login --no-browser` and open the link yourself.
 
 ### Logging in from CI
 
-There's no browser in a CI pipeline. Nobody is there to click approve.
+Now CI is a bit different because there's no browser and obviously nobody sitting there to click approve.
 
 So create a personal API key in your profile and pass it in like this
 
@@ -87,7 +83,7 @@ So create a personal API key in your profile and pass it in like this
 printenv RUMPTY_API_KEY | rumpty login --token-stdin
 ```
 
-This keeps the key out of your shell history. Because we have all pasted a secret into a terminal and then pressed the up arrow in a screen share.
+Doing it this way keeps the key out of your shell history. Which is nice because nobody wants their API key showing up when they press the up arrow.
 
 ## Step 3. Pick your workspace
 
@@ -97,25 +93,25 @@ See every workspace you have access to
 rumpty ws
 ```
 
-Set one as your default so you don't have to type it on every single command
+Set one as your default so you don't have to type it on every command
 
 ```bash
 rumpty ws use acme
 ```
 
-Replace `acme` with your own workspace slug. I'm using `acme` all through this post so swap it everywhere.
+Replace `acme` with your own workspace slug. I'm using `acme` all through this post so just swap it everywhere you see it.
 
-Not sure which one you're in? Ask
+To check which workspace you're in
 
 ```bash
 rumpty ws current
 ```
 
-It tells you the workspace and why it picked that one. Very useful when you're about to deploy and want to be sure it's not the production workspace.
+It shows the workspace and why it was picked. I'd run it before you deploy just so you know you're not about to ship into the wrong one.
 
-## Step 4. Make a tiny app
+## Step 4. Make a small app
 
-We need something to deploy. Let's keep it small so nothing can go wrong. Famous last words.
+We need something to deploy so let's just make a tiny app real quick.
 
 ```bash
 mkdir hello-rumpty
@@ -156,35 +152,33 @@ Create `package.json`
 }
 ```
 
-Two files. No dependencies. Nothing to install.
+That's literally two files and no dependencies so there's nothing to install.
 
-One thing to notice. The app listens on `0.0.0.0` and not `127.0.0.1`.
+One thing to notice here. The app listens on `0.0.0.0` and not `127.0.0.1`.
 
-That matters. If your app only listens on localhost the platform can't reach it and you'll spend an hour wondering why your perfectly working app is not working.
+This actually matters a lot. If your app only listens on localhost the platform can't reach it. So it runs perfectly on your laptop and then just doesn't work after you deploy it and you have no idea why.
 
 ## Step 5. Do a dry run first
 
-Before you deploy anything run this inside the folder
+Before you deploy anything run this inside the folder first
 
 ```bash
 rumpty deploy --dry-run
 ```
 
-It lists every file that would be uploaded and the total size. It uploads nothing.
+It lists every file that would be uploaded and the total size. Nothing actually gets uploaded so it's completely safe to run.
 
-For our app you should see just `package.json` and `server.js`.
+For our app you should only see `package.json` and `server.js`.
 
-Now here's the part I love.
+Now this next bit is my favourite. The CLI won't upload files that look like secrets. That means `.env` files, `.pem` files, SSH keys and an `.npmrc` with a token in it.
 
-The CLI refuses to upload files that look like secrets. Your `.env`. Your `.pem` files. Your SSH keys. That `.npmrc` with a token in it.
+Pretty much all of us have a `.env` sitting in almost every project. If yours isn't ignored the CLI stops and tells you before anything leaves your laptop.
 
-So if you're the kind of person who has a `.env` sitting in every project folder. And you are. The CLI stops you before it leaves your laptop.
-
-It also skips `.git` and `node_modules` and anything in your `.gitignore`. So no you will not be uploading 400MB of `node_modules` today.
+It also skips `.git` and `node_modules` and anything in your `.gitignore`.
 
 ## Step 6. Deploy
 
-Here it is. The actual deploy.
+Okay now for the actual deploy
 
 ```bash
 rumpty deploy --plan deploy-tiny --port 3000 --yes
@@ -192,31 +186,31 @@ rumpty deploy --plan deploy-tiny --port 3000 --yes
 
 Here's what each part means
 
-`--plan deploy-tiny` picks the plan. Yours might have a different name. Run plain `rumpty deploy` once and it will list the plans and prices your workspace can use.
+`--plan deploy-tiny` picks the plan. Yours might have a different name. Run plain `rumpty deploy` once and it lists the plans and prices your workspace can use.
 
 `--port 3000` tells the platform which port your app listens on.
 
-`--yes` accepts the defaults so it doesn't stop to ask you questions. The app name defaults to the folder name so it will be called `hello-rumpty`.
+`--yes` accepts the defaults so it doesn't stop to ask questions. The app name defaults to the folder name so it will be called `hello-rumpty`.
 
-The CLI uploads your folder. Builds it. Streams the build log right there in your terminal. Then prints your URL.
+The CLI uploads your folder, builds it and shows the build log in your terminal. Then it prints your URL.
 
-Open it. You should see
+Open it and you should see
 
 ```text
 Hello from the Rumpty CLI!
 ```
 
-That's a real app on the internet. You did not open a single dashboard tab.
+And that's it. Your app is live on the internet and you didn't open the dashboard even once.
 
-### That new .rumpty folder
+### The new .rumpty folder
 
 After the first deploy you'll see a `.rumpty/project.json` file in your folder.
 
-It links this folder to the app. No secrets in it. You can commit it so your teammates deploy to the same app.
+It links this folder to the app. There are no secrets in it. You can commit it so your teammates deploy to the same app.
 
-Next time you run `rumpty deploy` from this folder it goes straight to the same app. No questions asked.
+Next time you run `rumpty deploy` from this folder it goes straight to the same app without asking anything.
 
-If you ever want a fresh start delete that file and deploy again.
+If you ever want to start fresh just delete that file and deploy again.
 
 ## Step 7. Check on it
 
@@ -226,33 +220,33 @@ See all your deployments
 rumpty deploy ls
 ```
 
-See everything about this one
+See the details of this one
 
 ```bash
 rumpty deploy get hello-rumpty
 ```
 
-Now logs. There are two kinds and people mix them up all the time.
+Now there are two kinds of logs and honestly it's really easy to mix them up.
 
-Build logs tell you what happened while your app was being built
+Build logs show what happened while your app was being built
 
 ```bash
 rumpty deploy logs hello-rumpty
 ```
 
-App logs tell you what your app is printing while it runs
+App logs show what your app prints while it's running
 
 ```bash
 rumpty deploy logs hello-rumpty --app
 ```
 
-So if your deploy failed check the build logs. If your deploy worked but the app is acting weird check the app logs.
+So if the deploy failed check the build logs. If the deploy worked but the app is acting up check the app logs instead.
 
 Press Ctrl-C to stop watching.
 
 ## Step 8. Ship an update
 
-You can update the app two ways.
+There are two ways to update the app.
 
 ### Change the code
 
@@ -262,35 +256,35 @@ Open `server.js` and change the greeting
 const greeting = process.env.GREETING || "Hello from version two!";
 ```
 
-Then from the same folder
+Then from the same folder run
 
 ```bash
 rumpty deploy
 ```
 
-That's it. No flags this time because the folder already knows where to go.
+You don't need any flags this time because the folder already remembers which app it belongs to.
 
-Heads up. It uploads the folder exactly as it is right now. Including the changes you haven't committed. Including the `console.log("here 2")` you forgot to remove.
+Just a heads up though. It uploads the folder exactly as it is right now. That includes changes you haven't committed and yes any `console.log` you forgot to take out.
 
 ### Change an environment variable
 
-Don't want to touch the code? Set a variable instead
+If you don't feel like touching the code you can set a variable instead
 
 ```bash
 rumpty deploy env set hello-rumpty GREETING="Shipped from the terminal"
 ```
 
-This saves the variable and redeploys the app. Wait for it to finish and refresh your page.
+This saves the variable and redeploys the app. Wait for it to finish and refresh the page.
 
-Want to see your variables
+To see your variables
 
 ```bash
 rumpty deploy env ls hello-rumpty
 ```
 
-The values are hidden by default. Add `--reveal` if you really want to see them. Maybe not during a screen share.
+The values are hidden by default. Add `--reveal` if you want to see them. Just maybe don't do that while you're sharing your screen.
 
-Got a whole `.env` file to load? Do this so the values never land in your shell history
+If you have a `.env` file to load use this so the values don't end up in your shell history
 
 ```bash
 rumpty deploy env set hello-rumpty --from-stdin < .env
@@ -298,7 +292,7 @@ rumpty deploy env set hello-rumpty --from-stdin < .env
 
 ## Step 9. Roll back
 
-Let's say version two was a mistake. It happens. It happens a lot actually.
+Say version two has a bug and you need the old one back. It happens to all of us.
 
 List your past runs
 
@@ -306,35 +300,33 @@ List your past runs
 rumpty deploy runs hello-rumpty
 ```
 
-Copy the ID of a run that worked. Then roll back to it
+Copy the ID of a run that worked and roll back to it
 
 ```bash
 rumpty deploy rollback hello-rumpty --run <run-id> --yes --follow
 ```
 
-Rollback doesn't rebuild anything. It reuses the image from that earlier run. So it's fast. Fast is what you want when something is on fire.
+Rollback doesn't rebuild anything. It just reuses the image from that run so it's really quick. Which is exactly what you want when something is broken.
 
 ## Step 10. Check what changed before you deploy
 
-This one is for people who like to know what they're shipping. Rare breed.
+This compares your local folder with what's live right now
 
 ```bash
 rumpty deploy diff
 ```
 
-It compares your local folder with what's live right now and shows you the difference.
-
-Want just the file names
+If you only want the file names
 
 ```bash
 rumpty deploy diff --name-only
 ```
 
-Very handy before a Friday deploy. Not that you should be deploying on Friday.
+It's a really good habit before any deploy you're not too sure about.
 
 ## Step 11. Clean up
 
-Done playing? Delete the app
+When you're done delete the app
 
 ```bash
 rumpty deploy rm hello-rumpty
@@ -342,9 +334,9 @@ rumpty deploy rm hello-rumpty
 
 It asks you to confirm. Add `--yes` to skip that.
 
-This deletes the app and everything about it. It can't be undone. So double check the name.
+This deletes the app and everything with it and you can't undo it. So please double check the name first.
 
-And yes please actually delete your test apps. Don't be the person with 14 `test-app-final-v3` deployments running for six months.
+And do actually delete your test apps when you're done with them. They're very easy to forget about and they just sit there.
 
 ## When things go wrong
 
@@ -354,15 +346,15 @@ Open a new terminal. On Windows reopen PowerShell.
 
 **`choose a plan with --plan; there is no terminal to ask on`**
 
-You're running in a script or CI and forgot the plan. Add `--plan` with your plan slug.
+You're running in a script or CI without a plan. Add `--plan` with your plan slug.
 
 **Deploy stopped because of secrets**
 
-The CLI found a file that looks like a secret. Add it to `.rumptyignore` or `.gitignore`. Put the real values in env vars with `rumpty deploy env set`.
+The CLI found a file that looks like a secret. Add it to `.rumptyignore` or `.gitignore` and put the real values in env vars with `rumpty deploy env set`.
 
 **Deploy worked but the URL won't load**
 
-Nine times out of ten it's the port. Your app has to listen on the same port you passed with `--port` and on `0.0.0.0`. Check `rumpty deploy logs hello-rumpty` to see what happened.
+Nine times out of ten it's the port. Your app has to listen on the port you passed with `--port` and on `0.0.0.0`. Check `rumpty deploy logs hello-rumpty` to see what happened.
 
 **Something timed out or you closed the terminal halfway**
 
@@ -374,13 +366,11 @@ rumpty ops ls
 
 ## That's it
 
-You installed the CLI. Logged in. Picked a workspace. Deployed a folder. Updated it. Rolled it back. Deleted it.
+You installed the CLI, logged in, picked a workspace, deployed a folder, updated it, rolled it back and deleted it. All from your terminal.
 
-All from one terminal window.
+The nice thing is every command here also works in a script or CI pipeline. So the next person on your team can run the exact same steps without guessing what you did.
 
-Every command here also works in a script or a CI pipeline. Which means the next person on your team doesn't have to guess which buttons you clicked.
-
-Stuck on a flag? Every command explains itself
+If you're not sure about a flag every command has its own help
 
 ```bash
 rumpty deploy --help

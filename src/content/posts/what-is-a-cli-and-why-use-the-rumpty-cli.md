@@ -17,35 +17,29 @@ tags:
 draft: false
 ---
 
-Every few years someone says the command line is dead.
+If you've ever followed a setup guide you've probably used a CLI already. You copied a command into a terminal, pressed enter and hoped for the best.
 
-Then they hit a bug at 2am and the first thing they do is open a terminal.
-
-The CLI never went anywhere. It just got quieter about it.
-
-So let's talk about what a CLI actually is. Why people still use it. And what the Rumpty CLI does that makes it worth learning.
+So in this post I'll explain what a CLI actually is, why developers still use it so much and what the Rumpty CLI can do for you.
 
 ## What is a CLI
 
 CLI means Command Line Interface.
 
-It's a way to control a program by typing commands instead of clicking buttons.
+It's basically a way to control a program by typing commands instead of clicking buttons. That's really all it is.
 
-That's it. That's the whole definition.
-
-People mix up three words here so let's clear that up.
+People mix up three words here a lot so let's quickly clear that up.
 
 The **terminal** is the window you type in.
 
-The **shell** is the program inside that window that reads what you typed. Bash. Zsh. PowerShell.
+The **shell** is the program inside that window that reads what you typed. Bash, Zsh and PowerShell are shells.
 
 The **CLI** is the set of commands a specific tool gives you. `git` has one. `npm` has one. `rumpty` has one.
 
-So when someone tells you to use the CLI they mean open a terminal and type the tool's commands.
+So when someone tells you to use the CLI they mean open a terminal and type that tool's commands.
 
 ## How to read a command
 
-Commands look scary until you break them up. Here's a real one
+Commands can look pretty confusing at first but they make a lot more sense once you break them up. Here's a real one
 
 ```bash
 rumpty deploy --plan deploy-tiny --port 3000 --yes
@@ -55,59 +49,57 @@ rumpty deploy --plan deploy-tiny --port 3000 --yes
 
 `deploy` is what you want it to do.
 
-`--plan deploy-tiny` is a flag with a value. Use this plan.
+`--plan deploy-tiny` is a flag with a value. It says use this plan.
 
-`--port 3000` is another flag. My app listens on port 3000.
+`--port 3000` is another flag. It says the app listens on port 3000.
 
-`--yes` is a flag with no value. Don't ask me questions just go.
+`--yes` is a flag with no value. It says don't ask me questions and use the defaults.
 
-That's every command really. Program. Action. Flags.
+And honestly most commands follow that same pattern. Program, action, then flags.
 
-A few more things you'll run into.
+There are a few more things you'll see now and then.
 
-**Short names.** In the Rumpty CLI `ws` means `workspaces` and `lb` means `load-balancer`. Because typing is hard.
+**Short names.** In the Rumpty CLI `ws` means `workspaces` and `lb` means `load-balancer`. Because nobody wants to type `load-balancer` fifty times a day.
 
 **The double dash.** In `rumpty exec my-vm -- uptime` everything after `--` is the command that runs on the VM. It tells the CLI to stop reading flags and pass the rest along.
 
-**Help.** When you're lost type `--help`. Every command explains itself
+**Help.** When you're not sure what to type add `--help`. Every command explains itself
 
 ```bash
 rumpty deploy --help
 ```
 
-Nobody remembers every flag. The people who look like they do are just good at `--help`.
+You really don't need to memorise flags. Everyone checks `--help` all the time, even people who've used a tool for years.
 
 ## Why people still use the CLI
 
-Dashboards are great. You can see everything. Click around. Explore.
+Don't get me wrong dashboards are great for looking around and seeing what you have.
 
-But here's the thing. You never deploy just once.
+But you rarely deploy just once. You deploy from your laptop, then from CI, then a teammate needs to do it, then you need to do it again weeks later and you've forgotten how.
 
-You deploy on your laptop. Then in CI. Then your teammate needs to do it. Then you need to do it again in three weeks and you've forgotten everything.
+A dashboard is good for looking at things. A CLI is good for doing the same thing the same way every time.
 
-A dashboard is great for looking at stuff. A CLI is great for doing the same thing the same way every time.
+### You can share the exact steps
 
-### It's a recipe you can share
+Trying to explain which tabs and buttons to click is hard to follow and really easy to get wrong. We've all sent those long step by step messages.
 
-"Go to settings then click the second tab then scroll down then click the blue button" is not a recipe. It's a hostage negotiation.
-
-A command is a recipe. Paste it in Slack and your teammate gets the exact same result.
+A command is exact. You just send it to your teammate and they get the same result.
 
 ### It works in scripts and CI
 
-No human is clicking buttons inside a CI pipeline. The CLI was built for that.
+Nobody is clicking buttons inside a CI pipeline. That's exactly what the CLI was built for.
 
-The Rumpty CLI gives you what a pipeline needs.
+The Rumpty CLI has what a pipeline needs.
 
 `RUMPTY_API_KEY` and `RUMPTY_WORKSPACE` handle login and workspace without a browser.
 
-`--yes` skips the questions so your pipeline doesn't hang forever waiting for someone to type y.
+`--yes` skips the questions so your pipeline doesn't just sit there forever waiting for an answer.
 
 `--json` on a deploy prints one clean result at the end that a script can read.
 
-`--detach` starts a deploy and gives you your terminal back right away.
+`--detach` starts a deploy and gives you your terminal back straight away.
 
-### It plays well with other tools
+### It works with other tools
 
 Most read commands can give you JSON
 
@@ -115,61 +107,55 @@ Most read commands can give you JSON
 rumpty deploy ls -o json
 ```
 
-Feed that into `jq` or a script or whatever you want. The output is built to be read by machines and not just people.
+You can pass that into `jq` or a script or pretty much anything. The output is made for machines to read as well as people.
 
-### It's fast
+### It's quicker
 
-Stopping a VM in a dashboard means find the page. Find the VM. Click. Confirm.
+Stopping a VM in the dashboard means finding the page, finding the VM, clicking stop and confirming.
 
-In the terminal
+In the terminal it's just one line
 
 ```bash
 rumpty vm stop my-vm
 ```
 
-Done. Back to your coffee.
+## The Rumpty CLI helps you avoid mistakes
 
-## The Rumpty CLI stops you from hurting yourself
-
-Here's what I like most about the Rumpty CLI. It assumes you're going to make mistakes.
-
-Because you are. We all are.
+Okay this is honestly the part I like most. The CLI has checks built in for the mistakes we all make all the time.
 
 ### It won't upload your secrets
 
-Folder deploys refuse to upload files that look like secrets. `.env` files. `.pem` and `.key` files. SSH keys. An `.npmrc` with a token inside.
+Folder deploys refuse to upload files that look like secrets. That includes `.env` files, `.pem` and `.key` files, SSH keys and an `.npmrc` with a token inside.
 
 If it finds one it stops and tells you which file. Nothing leaves your machine.
 
-So the `.env` you swore you'd add to `.gitignore` last month? The CLI has your back.
+So if you forgot to add your `.env` to `.gitignore` again the CLI catches it for you.
 
-### You can preview before you do anything
+### You can preview before you change anything
 
-Want to see what a deploy would upload without uploading it?
+See what a deploy would upload without uploading it
 
 ```bash
 rumpty deploy --dry-run
 ```
 
-Want to see what changed compared to what's live?
+See what changed compared to what's live
 
 ```bash
 rumpty deploy diff
 ```
 
-Syncing a folder to a bucket? Preview that too
+Preview a folder sync to a bucket
 
 ```bash
 rumpty sync ~/photos my-backups --dry-run
 ```
 
-Look before you leap. The CLI makes the looking part easy.
-
 ### Dangerous commands ask first
 
-Deleting things asks for confirmation. Deleting a VM makes you type the VM's name.
+Deleting things asks you to confirm. Deleting a VM makes you type the VM's name.
 
-Annoying? A little. Less annoying than deleting the wrong VM.
+It's one extra step and yeah it can feel a bit annoying but it stops you deleting the wrong thing.
 
 ### Database queries are read only
 
@@ -177,21 +163,21 @@ Annoying? A little. Less annoying than deleting the wrong VM.
 rumpty db query prod-db "SELECT count(*) FROM users"
 ```
 
-The server refuses writes from this command. So no you cannot accidentally `DELETE FROM users` from your terminal on a Monday morning. You'll have to find another way to ruin your week.
+The server refuses writes from this command. So you can poke around production data without that little fear of changing something by accident.
 
 ### Rollback is one command
 
-Bad deploy? Go back to a run that worked
+If a deploy goes wrong you can just go back to a run that worked
 
 ```bash
 rumpty deploy rollback hello-rumpty --run <run-id> --yes
 ```
 
-It reuses the old image. No rebuild. No waiting.
+It reuses the old image so there's no rebuild and no waiting.
 
 ## It's not just for deploys
 
-Once you get the pattern you can drive most of RumptyCloud from the same terminal.
+Once you get the hang of the pattern you can manage most of RumptyCloud from the same terminal.
 
 SSH into a VM without managing keys
 
@@ -230,11 +216,11 @@ Check your bill
 rumpty billing
 ```
 
-Same pattern every time. Pick the thing. Pick the action. Add flags.
+See how it's the same pattern every time? Pick the thing, pick the action, add flags.
 
 ## Your AI assistant can use it too
 
-AI coding tools like Cursor and Claude Code can now manage infrastructure for you. They just need a safe way to talk to your account.
+AI coding tools like Cursor and Claude Code can manage infrastructure for you. They just need a safe way to connect to your account.
 
 The Rumpty CLI sets that up in one line
 
@@ -244,25 +230,25 @@ rumpty mcp install cursor
 
 It writes the config for your editor. When it connects you approve what the assistant is allowed to do in your browser.
 
-We have a full guide on this in [How to Use Rumpty MCP](/blog/how-to-use-rumpty-mcp/).
+There's a full guide on this in [How to Use Rumpty MCP](/blog/how-to-use-rumpty-mcp/).
 
 ## When the CLI is not the answer
 
-I'm not going to pretend the terminal is perfect.
+Now to be fair the terminal isn't perfect.
 
-It's harder to discover things. A dashboard shows you what exists. A CLI expects you to know what to type.
+It's harder to find things. A dashboard shows you what exists. A CLI expects you to know what to type.
 
-It's easy to paste something destructive without reading it. We've all done it.
+It's also easy to paste a destructive command without reading it properly. We've all done it at least once.
 
-It's bad at visual stuff. Charts and metrics belong in a dashboard.
+It's not good for visual things. Charts and metrics are easier to read in a dashboard.
 
-So here's the rule. Use the dashboard to look around. Use the CLI to do things you'll repeat or share.
+So my rule is pretty simple. Use the dashboard to look around and use the CLI for things you'll repeat or share.
 
-RumptyCloud gives you both and they manage the same stuff. Use whichever one fits.
+RumptyCloud has both and they manage the same resources. Use whichever one fits the job.
 
 ## Learn it in 20 minutes
 
-Here's the fastest way to get comfortable.
+If you want to get comfortable with it quickly here's what I'd do.
 
 Install it
 
@@ -285,7 +271,7 @@ rumpty ws use acme
 
 Swap `acme` for your workspace slug. Run `rumpty ws` to see yours.
 
-Start with commands that only read things. They can't break anything
+Start with commands that only read things. They can't change anything so you can't break anything
 
 ```bash
 rumpty deploy ls
@@ -293,7 +279,7 @@ rumpty vm ls
 rumpty db ls
 ```
 
-Turn on tab completion so you stop typo-ing VM names
+Turn on tab completion so VM names and workspaces fill in for you. It saves you from a lot of typos
 
 ```bash
 rumpty completion zsh > "${fpath[1]}/_rumpty"
@@ -301,16 +287,12 @@ rumpty completion zsh > "${fpath[1]}/_rumpty"
 
 That one is for zsh. Swap in `bash` or `fish` if that's what you use.
 
-Then deploy something small. Our step by step guide walks you through it in [How to Deploy From Your Terminal With the Rumpty CLI](/blog/how-to-deploy-from-your-terminal-with-the-rumpty-cli/).
+Then deploy something small. The step by step guide is in [How to Deploy From Your Terminal With the Rumpty CLI](/blog/how-to-deploy-from-your-terminal-with-the-rumpty-cli/).
 
 ## Wrapping up
 
-The CLI didn't need to beat the dashboard. It just needed to be better at the boring stuff. Repeating. Sharing. Automating.
+The CLI is best at the repetitive stuff like deploying, sharing steps and automating. The Rumpty CLI does all of that and quietly catches a lot of common mistakes along the way.
 
-The Rumpty CLI does that and it quietly saves you from yourself along the way.
-
-So open a terminal. Type `rumpty --help`. Break something small. Roll it back.
-
-That's how everybody learns.
+So go ahead and open a terminal, run `rumpty --help` and try deploying something small. That's honestly the best way to learn it.
 
 Full docs are at [docs.rumptycloud.com/cli](https://docs.rumptycloud.com/cli/introduction).
