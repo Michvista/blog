@@ -1,4 +1,4 @@
-/* The Journal note page (shared by every note): contents + reading progress, code copy, share, search, menu. No dependencies. */
+/* The blog: contents, code copy, tables, image viewer, share, search, menu. No dependencies. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -24,7 +24,7 @@
     }
   }
 
-  /* swap a label with a quick blur, per the Figma "code block" spec (200ms) */
+  /* swap a label with a quick blur (200ms) */
   function swapLabel(el, text) {
     if (reduced() || !el.animate) { el.textContent = text; return; }
     const out = el.animate([{ filter: 'blur(0)', opacity: 1 }, { filter: 'blur(3px)', opacity: 0 }], { duration: 100, easing: 'ease-in' });
@@ -39,11 +39,19 @@
     block.className = 'code';
     const caption = document.createElement('figcaption');
     caption.className = 'code__bar';
-    caption.innerHTML = '<span class="code__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code__title"></span><button class="code__copy" type="button"><span>Copy</span></button>';
+    caption.innerHTML = '<span class="code__title"></span><button class="code__copy" type="button"><span>Copy</span></button>';
     $('.code__title', caption).textContent = pre.dataset.language || 'Code';
     pre.before(block);
     pre.classList.add('code__body');
     block.append(caption, pre);
+  });
+
+  /* tables fill the column and scroll sideways on phones */
+  $$('#article table').forEach((table) => {
+    const box = document.createElement('div');
+    box.className = 'table-scroll';
+    table.before(box);
+    box.append(table);
   });
 
   /* code blocks: copy without the "$ " prompts */
@@ -81,7 +89,7 @@
     box.className = 'lightbox';
     box.setAttribute('aria-label', 'Image viewer');
     box.tabIndex = -1;
-    box.innerHTML = '<div class="lightbox__stage"><img class="lightbox__img" alt="" /></div><p class="lightbox__cap"></p><button class="lightbox__close" type="button" aria-label="Close image">✕</button>';
+    box.innerHTML = '<div class="lightbox__stage"><img class="lightbox__img" alt="" /></div><p class="lightbox__cap"></p><button class="lightbox__close" type="button" aria-label="Close image"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M18 18L6 6"/></svg></button>';
     document.body.append(box);
     const stage = $('.lightbox__stage', box);
     const big = $('.lightbox__img', box);
@@ -150,7 +158,7 @@
     });
   }
 
-  if ($('#article')) {
+  if ($('#article') && $('#copy-link')) {
   /* share */
   const pageUrl = $('link[rel="canonical"]')?.href || location.href.split('#')[0];
   const title = $('.note-head__title').textContent.trim();
@@ -169,7 +177,7 @@
 
   }
 
-  if ($('#article')) {
+  if ($('#article') && $('.toc')) {
   /* contents: active step, read steps, and sections that aren't written yet */
   const article = $('#article');
   const links = $$('.toc__list a');
@@ -212,9 +220,9 @@
     const r = article.getBoundingClientRect();
     const done = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
     const n = Math.round(done * 100);
-    pct.textContent = `${n}%`;
-    bar.style.transform = `scaleX(${done})`;
-    track.setAttribute('aria-valuenow', String(n));
+    if (pct) pct.textContent = `${n}%`;
+    if (bar) bar.style.transform = `scaleX(${done})`;
+    if (track) track.setAttribute('aria-valuenow', String(n));
   }
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });
@@ -263,7 +271,7 @@
 
   /* contents fold up on small screens */
   const tocHead = $('.toc__head');
-  const tocSmall = matchMedia('(max-width: 959px)');
+  const tocSmall = matchMedia('(max-width: 1023.98px)');
   const setToc = (open) => tocHead.setAttribute('aria-expanded', String(open));
   const syncToc = () => setToc(!tocSmall.matches);
   tocHead.addEventListener('click', () => { if (tocSmall.matches) setToc(tocHead.getAttribute('aria-expanded') !== 'true'); });
@@ -272,19 +280,21 @@
 
   }
 
-  /* mobile menu */
+  /* phone menu: fills the screen under the header and stops the page scrolling behind it */
   const menuBtn = $('#menu-btn');
   const menu = $('#menu');
+  if (!menuBtn || !menu) return; // a page on its own, such as the 404
   function setMenu(open) {
     menuBtn.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
+    document.documentElement.classList.toggle('is-locked', open);
     if (open && !reduced()) {
-      menu.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.25,.8,.3,1)' });
+      menu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
     }
   }
   menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  matchMedia('(min-width: 960px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
   /* search: pulled out of the button that opened it */
   const LABELS = { deployment: 'Deployment', database: 'Database', vm: 'Virtual Machines' };
@@ -304,18 +314,9 @@
     empty.hidden = hits.length > 0;
     list.hidden = hits.length === 0;
   }
-  function genieFrom(from, panel) {
-    if (reduced() || !from) return;
-    const o = from.getBoundingClientRect(), p = panel.getBoundingClientRect();
-    const dx = o.left + o.width / 2 - (p.left + p.width / 2);
-    const dy = o.top + o.height / 2 - (p.top + p.height / 2);
-    panel.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(.06, .03) rotate(-4deg)`, opacity: 0, filter: 'blur(1px)' },
-      { transform: `translate(${dx * 0.42}px, ${dy * 0.42}px) scale(.28, .5) rotate(2deg)`, opacity: 1, offset: 0.45, filter: 'blur(0)' },
-      { transform: 'translate(0, 0) scale(1.02, .985) rotate(-.3deg)', offset: 0.82 },
-      { transform: 'none' },
-    ], { duration: 460, easing: 'cubic-bezier(.3,1.1,.35,1)' });
-    from.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82, .9)', offset: 0.3 }, { transform: 'scale(1.08, 1.04)', offset: 0.65 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+  function appear(panel) {
+    if (reduced() || !panel.animate) return;
+    panel.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 150, easing: 'ease-out' });
   }
   function openSearch(from) {
     if (dlg.open) return;
@@ -324,13 +325,13 @@
     render('');
     dlg.showModal();
     q.focus();
-    genieFrom(origin, $('.search__panel', dlg));
+    appear(dlg);
   }
   function closeSearch() {
     if (!dlg.open || closing) return;
     if (reduced()) { dlg.close(); return; }
     closing = true;
-    $('.search__panel', dlg).animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.97) translateY(-4px)' }], { duration: 140, easing: 'cubic-bezier(.25,.8,.3,1)' })
+    dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-in' })
       .onfinish = () => { dlg.close(); closing = false; };
   }
   $$('[data-open-search]').forEach((b) => b.addEventListener('click', () => openSearch(b)));

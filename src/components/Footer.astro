@@ -1,27 +1,46 @@
+---
+import Icon from "./Icon.astro";
+import Logomark from "./Logomark.astro";
+import { COPYRIGHT_YEAR, FOOTER_GROUPS, SITE, isOffsite } from "../lib/site";
+
+const external = (href: string) => (isOffsite(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
+---
 <footer class="wrap footer" id="community">
-    <div class="site-foot">
-      <div class="site-foot__brand">
-        <a class="logo" href="https://rumptycloud.com">
-          <img class="logo__mark" src="/journal/icons/logo-mark.svg" width="20" height="20" alt="">
-          <span class="logo__name">RumptyCloud</span>
-        </a>
-        <p>Practical notes for people who build and ship.</p>
+  <nav class="footer__nav" aria-label="Footer">
+    {FOOTER_GROUPS.map(group => (
+      <div class="footer__group">
+        <h2>{group.title}</h2>
+        <ul>
+          {group.links.map(link => (
+            <li>
+              {link.soon
+                ? <span class="footer__soon">{link.title}<span class="soon">Soon</span></span>
+                : <a href={link.href} {...external(link.href)}>{link.title}</a>}
+            </li>
+          ))}
+        </ul>
       </div>
-      <nav class="site-foot__col" aria-labelledby="f-read">
-        <h3 id="f-read">Read</h3>
-        <a href="/">All notes</a>
-        <a href="/rss.xml">RSS</a>
-      </nav>
-      <nav class="site-foot__col" aria-labelledby="f-build">
-        <h3 id="f-build">Build</h3>
-        <a href="https://docs.rumptycloud.com">Documentation</a>
-        <a href="https://console.rumptycloud.com">Open console</a>
-        <a href="https://rumptycloud.com">RumptyCloud</a>
-      </nav>
-      <nav class="site-foot__col" aria-labelledby="f-community">
-        <h3 id="f-community">Community</h3>
-        <a href="https://discord.gg/BnFdQrMBhC">Discord</a>
-        <a href="https://www.youtube.com/channel/UCp7tjsn-Fb7oAUngUIdGq5Q">YouTube</a>
-      </nav>
+    ))}
+  </nav>
+  <div class="footer__bottom">
+    <a class="footer__ndpc" href="https://rumptycloud.com/security">Registered with the Nigeria Data Protection Commission</a>
+    <div class="footer__bar">
+      <div class="footer__legal">
+        <Logomark />
+        <span>© {COPYRIGHT_YEAR} {SITE.legalName}, trading as {SITE.name}.</span>
+      </div>
+      <div class="footer__tools">
+        <a class="status-link" href={SITE.links.status} target="_blank" rel="noopener noreferrer">
+          <span class="status-dot" aria-hidden="true"><span></span><span></span></span>
+          System status
+        </a>
+        <fieldset class="theme-switcher" hidden>
+          <legend class="sr-only">Theme</legend>
+          <button type="button" data-theme-choice="system" aria-label="System" aria-pressed="false"><Icon name="computer" /></button>
+          <button type="button" data-theme-choice="light" aria-label="Light" aria-pressed="false"><Icon name="sun" /></button>
+          <button type="button" data-theme-choice="dark" aria-label="Dark" aria-pressed="false"><Icon name="moon" /></button>
+        </fieldset>
+      </div>
     </div>
-  </footer>
+  </div>
+</footer>

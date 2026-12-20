@@ -1,6 +1,9 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/host-grotesk";
+import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import Search from "../components/Search.astro";
 import { getCollection } from "astro:content";
@@ -19,6 +22,8 @@ interface Props {
   publishedDate?: Date;
   updatedDate?: Date;
   structuredData?: Record<string, unknown>[];
+  /** A page on its own, with no header or footer, such as the 404. */
+  bare?: boolean;
 }
 
 const {
@@ -34,6 +39,7 @@ const {
   publishedDate,
   updatedDate,
   structuredData,
+  bare = false,
 } = Astro.props;
 
 const notes = (await getCollection("posts", ({ data }) => !data.draft)).map(noteInfo);
@@ -67,31 +73,37 @@ const schema = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#0c0f14" />
+    <meta name="theme-color" content="#fafafa" />
     <script is:inline>
+      /* Theme: System (default), Light or Dark, as on the website. Runs before paint so there is no flash. */
       (() => {
         const key = 'rumpty-theme';
-        const system = matchMedia('(prefers-color-scheme: light)');
+        const colors = { light: '#fafafa', dark: '#0f0f0f' }; /* --background in each theme */
+        const system = matchMedia('(prefers-color-scheme: dark)');
         let choice;
         try { choice = localStorage.getItem(key); } catch { /* Storage may be unavailable. */ }
         const valid = value => value === 'light' || value === 'dark';
         const apply = () => {
-          const theme = valid(choice) ? choice : system.matches ? 'light' : 'dark';
-          document.documentElement.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f8f5ed' : '#0c0f14';
-          const button = document.querySelector('.theme-toggle');
-          if (button) {
-            button.hidden = false;
-            button.setAttribute('aria-pressed', String(theme === 'light'));
-            button.title = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`;
+          const theme = valid(choice) ? choice : system.matches ? 'dark' : 'light';
+          const root = document.documentElement;
+          root.classList.toggle('dark', theme === 'dark');
+          root.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = colors[theme];
+          const switcher = document.querySelector('.theme-switcher');
+          if (switcher) {
+            switcher.hidden = false;
+            switcher.querySelectorAll('[data-theme-choice]').forEach(button => {
+              button.setAttribute('aria-pressed', String(button.dataset.themeChoice === (valid(choice) ? choice : 'system')));
+            });
           }
         };
         apply();
         document.addEventListener('DOMContentLoaded', apply, { once: true });
         document.addEventListener('click', event => {
-          if (!event.target.closest('.theme-toggle')) return;
-          choice = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-          try { localStorage.setItem(key, choice); } catch { /* Still switch for this page. */ }
+          const button = event.target.closest('[data-theme-choice]');
+          if (!button) return;
+          choice = button.dataset.themeChoice === 'system' ? null : button.dataset.themeChoice;
+          try { choice ? localStorage.setItem(key, choice) : localStorage.removeItem(key); } catch { /* Still switch for this page. */ }
           apply();
         });
         system.addEventListener('change', () => { if (!valid(choice)) apply(); });
@@ -107,11 +119,6 @@ const schema = {
     <link rel="icon" type="image/png" href="/favicon.png?v=5" />
     <link rel="apple-touch-icon" href="/favicon.png?v=5" />
     <link rel="alternate" type="application/rss+xml" title="RumptyCloud Blog" href="/rss.xml" />
-    <link rel="preload" href="/journal/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/journal/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/journal/css/base.css" />
-    <link rel="stylesheet" href="/journal/css/journal.css" />
-    {type === "article" && <link rel="stylesheet" href="/journal/css/note.css" />}
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="RumptyCloud Blog" />
@@ -142,16 +149,15 @@ const schema = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    {!bare && <Header />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
-    <Search />
+    {!bare && <Footer />}
+    {!bare && <Search />}
     <span class="sr-only" role="status" id="status"></span>
     <script is:inline type="application/json" id="notes-index" set:html={JSON.stringify(notes).replace(/</g, "\\u003c")} />
     <script is:inline src="/journal/js/site.js" defer></script>
-    <script is:inline src="/journal/js/motion.js" defer></script>
     {type !== "article" && <script is:inline src="/journal/js/filters.js" defer></script>}
   </body>
 </html>
