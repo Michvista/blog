@@ -273,7 +273,8 @@
   const tocHead = $('.toc__head');
   const tocSmall = matchMedia('(max-width: 1023.98px)');
   const setToc = (open) => tocHead.setAttribute('aria-expanded', String(open));
-  const syncToc = () => setToc(!tocSmall.matches);
+  /* on wide screens the list is always open, so its toggle leaves the tab order */
+  const syncToc = () => { setToc(!tocSmall.matches); tocHead.tabIndex = tocSmall.matches ? 0 : -1; };
   tocHead.addEventListener('click', () => { if (tocSmall.matches) setToc(tocHead.getAttribute('aria-expanded') !== 'true'); });
   tocSmall.addEventListener('change', syncToc);
   syncToc();

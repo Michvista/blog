@@ -52,7 +52,7 @@ const tabGroup = `code-tabs-${crypto.randomUUID()}`;
     box-shadow: var(--shadow-hairline);
     color: var(--foreground);
   }
-  .code-tabs__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .code-tabs__btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .code-tabs__panels { min-width: 0; }
   .code-tabs__panels > :global(*) { margin-block: 0 !important; }
   .code-tabs__panels > :global([hidden]) { display: none !important; }
