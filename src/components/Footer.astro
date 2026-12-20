@@ -23,7 +23,12 @@ const external = (href: string) => (isOffsite(href) ? { target: "_blank", rel: "
     ))}
   </nav>
   <div class="footer__bottom">
-    <a class="footer__ndpc" href="https://rumptycloud.com/security">Registered with the Nigeria Data Protection Commission</a>
+    <a class="footer__ndpc" href="https://rumptycloud.com/security">
+      <span class="footer__ndpc-badge">
+        <img src="/images/ndpc-logo.png" alt="Nigeria Data Protection Commission (NDPC) logo" height="40" loading="lazy" decoding="async" />
+      </span>
+      <span class="footer__ndpc-text">Registered with the Nigeria Data Protection Commission</span>
+    </a>
     <div class="footer__bar">
       <div class="footer__legal">
         <Logomark />
