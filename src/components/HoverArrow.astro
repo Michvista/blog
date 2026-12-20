@@ -1,0 +1,9 @@
+---
+/* A chevron that grows into an arrow while its link is hovered or focused (website shared/hover-arrow.tsx). */
+interface Props { class?: string; }
+const { class: className = "" } = Astro.props;
+---
+<svg class:list={["hover-arrow", className]} viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path class="hover-arrow__stem" d="M0 5h7" />
+  <path class="hover-arrow__head" d="M1 1l4 4-4 4" />
+</svg>

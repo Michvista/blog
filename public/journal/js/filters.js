@@ -4,7 +4,6 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => reduceMQ.matches;
-  const pad2 = (n) => String(n).padStart(2, '0');
 
   const LABELS = Object.fromEntries($$('[data-filter]').map(button => [button.dataset.filter, button.dataset.label]));
 
@@ -106,9 +105,10 @@
         control.rel = page < currentPage ? 'prev' : 'next';
       }
       control.id = selector.slice(1);
-      const arrow = document.createElement('span');
-      arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = selector === '#page-newer' ? '←' : '→';
+      // The chevron that grows into an arrow on hover (HoverArrow.astro); CSS turns Newer's to point back.
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      for (const [name, value] of Object.entries({ class: 'hover-arrow', viewBox: '0 0 10 10', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) arrow.setAttribute(name, value);
+      arrow.innerHTML = '<path class="hover-arrow__stem" d="M0 5h7"/><path class="hover-arrow__head" d="M1 1l4 4-4 4"/>';
       if (selector === '#page-newer') control.prepend(arrow, ' ');
       else control.append(' ', arrow);
       $(selector).replaceWith(control);
@@ -140,7 +140,7 @@
       });
     }
     heading.textContent = LABELS[cat];
-    countEl.textContent = pad2(matching.length);
+    countEl.textContent = String(matching.length);
 
     if (!animate || reduced()) return;
     visible.forEach((c) => {

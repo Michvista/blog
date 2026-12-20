@@ -2,6 +2,8 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { noteInfo } from "../../lib/notes";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import HoverArrow from "../../components/HoverArrow.astro";
+import Icon from "../../components/Icon.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -20,7 +22,6 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const note = noteInfo(post);
 const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort((a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf());
-const number = String(posts.length - posts.findIndex(item => item.id === post.id)).padStart(2, "0");
 const related = posts.filter(item => item.id !== post.id).slice(0, 3);
 const sections = headings.filter(heading => heading.depth === 2);
 const initials = post.data.author.split(/\s+/).slice(0, 2).map(name => name[0]).join("");
@@ -79,45 +80,63 @@ const structuredData = [
   updatedDate={post.data.updatedDate ?? post.data.publishedDate}
   structuredData={structuredData}
 >
-  <header class="wrap note-head">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="/">← All notes</a><span aria-hidden="true">/</span>
-      <a class="crumbs__topic" href={`/?topic=${note.cat}`}>{note.topic}</a><span aria-hidden="true">/</span><span aria-current="page">No.{number}</span>
-    </nav>
-    <h1 class="note-head__title">{post.data.title}</h1>
-    <p class="note-head__lede">{post.data.description}</p>
-    <div class="byline">
-      <div class="byline__who"><span class="avatar" aria-hidden="true">{initials}</span><div>
-        <p class="byline__name">{post.data.author}</p>
-        <p class="byline__meta"><time datetime={post.data.publishedDate.toISOString()}>{published}</time> · {readingTime} min read</p>
-      </div></div>
-      <span class="byline__rule" aria-hidden="true"></span>
-      <ul class="tags" aria-label="Topics">{post.data.tags.slice(1).map(tag => <li>{tag}</li>)}</ul>
-    </div>
-  </header>
-  <figure class="wrap note-hero"><img src={note.hero} width="1280" height="520" alt="" fetchpriority="high" /></figure>
   <div class="wrap note-layout">
-    <aside class="share" aria-labelledby="share-label">
-      <p class="rail-label" id="share-label">Share</p>
-      <button class="share__btn" type="button" id="copy-link">Copy link <span class="share__icon" aria-hidden="true">↗</span></button>
-      <a class="share__btn" id="share-x" href={`https://x.com/intent/post?url=${encodeURIComponent(articleURL.href)}`} target="_blank" rel="noopener noreferrer">Post on X ↗</a>
-      <a class="share__btn" id="share-li" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleURL.href)}`} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-    </aside>
-    <article class="prose" id="article" tabindex="-1"><Content /></article>
-    <aside class="rail">
-      <nav class="toc" aria-label="On this page">
-        <button class="toc__head" type="button" aria-expanded="true" aria-controls="toc-list"><span class="rail-label">On this page</span><span class="toc__count">{sections.length} sections</span></button>
-        <ol class="toc__list" id="toc-list">{sections.map(heading => <li><a href={`#${heading.slug}`}><i></i><span class="toc__n">{heading.text.match(/^\d+/)?.[0]?.padStart(2, "0") ?? "--"}</span><span>{heading.text.replace(/^\d+\.\s*/, "")}</span></a></li>)}</ol>
-        <div class="progress"><div class="progress__row"><span>Read</span><span id="progress-pct">0%</span></div><div class="progress__track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-bar"></span></div></div>
-      </nav>
-      <section class="follow" aria-labelledby="follow-title"><p class="follow__label">Follow along</p><h2 class="follow__title" id="follow-title">Build on RumptyCloud as you read.</h2><a class="follow__btn" href="https://console.rumptycloud.com">Open console ↗</a></section>
-    </aside>
+    <div class="article-grid">
+      <aside class="share" aria-label="Share">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol><li><a class="crumbs__home" href="/">Blog</a></li><li><a class="crumbs__topic" href={`/?topic=${note.cat}`}>{note.topic}</a></li></ol>
+        </nav>
+        <div class="share__actions">
+          <button class="share__btn" type="button" id="copy-link">Copy link <Icon name="link" /></button>
+          <a class="share__btn" id="share-x" href={`https://x.com/intent/post?url=${encodeURIComponent(articleURL.href)}`} target="_blank" rel="noopener noreferrer"><Icon name="x" />Post on X</a>
+          <a class="share__btn" id="share-li" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleURL.href)}`} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" />LinkedIn</a>
+        </div>
+      </aside>
+
+      <div class="note-main">
+        <header class="note-head">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><a class="crumbs__home" href="/">Blog</a></li><li><a class="crumbs__topic" href={`/?topic=${note.cat}`}>{note.topic}</a></li></ol>
+          </nav>
+          <h1 class="note-head__title">{post.data.title}</h1>
+          <p class="note-head__lede">{post.data.description}</p>
+          <p class="byline">
+            <span><span class="avatar" aria-hidden="true">{initials}</span>{post.data.author}</span>
+            <span class="byline__dot" aria-hidden="true">·</span>
+            <span><time datetime={post.data.publishedDate.toISOString()}>{published}</time><span aria-hidden="true">·</span>{readingTime} min read</span>
+          </p>
+        </header>
+        <figure class="note-hero"><img src={note.hero} width="1280" height="520" alt="" fetchpriority="high" /></figure>
+        <article id="article" tabindex="-1"><Content /></article>
+      </div>
+
+      <aside class="rail">
+        {sections.length > 0 && <nav class="toc" aria-label="On this page">
+          <button class="toc__head" type="button" aria-expanded="true" aria-controls="toc-list"><span class="toc__label"><Icon name="contents" />On this page</span><Icon name="chevronDown" class="toc__chevron" /></button>
+          <ol class="toc__list" id="toc-list">{sections.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+        </nav>}
+        <section class="follow" aria-labelledby="follow-title">
+          <h2 class="follow__title" id="follow-title">Build on RumptyCloud as you read.</h2>
+          <a class="btn btn--sm btn--primary" href="https://console.rumptycloud.com">Open console</a>
+        </section>
+      </aside>
+    </div>
+
+    {related.length > 0 && <section class="article-grid related" aria-labelledby="related-title">
+      <h2 class="related__title" id="related-title">Related posts</h2>
+      <div class="related__body">
+        <ul class="related__list">
+          {related.map(item => { const other = noteInfo(item); return <li><a class="related__row" href={other.href}>
+            <img src={other.card} width="140" height="84" alt="" loading="lazy" decoding="async" />
+            <span class="related__text">
+              <span class="related__name">{other.title}</span>
+              <span class="related__meta"><span><time datetime={item.data.publishedDate.toISOString()}>{other.date}</time> · {other.topic} · {other.minutes} min read</span><HoverArrow /></span>
+            </span>
+          </a></li>; })}
+        </ul>
+        <a class="related__all" href="/">View all posts <HoverArrow /></a>
+      </div>
+    </section>}
+    <div class="post-end"></div>
   </div>
-  {related.length > 0 && <section class="wrap related" aria-labelledby="related-title">
-    <h2 class="related__title" id="related-title">Related builds</h2>
-    {related.map(item => { const other = noteInfo(item); return <a class="related__row" href={other.href}>
-      <img src={other.card} width="140" height="84" alt="" loading="lazy" decoding="async" />
-      <span class="related__name">{other.title}</span><span class="related__meta">{other.topic} · {other.minutes} min</span><span class="related__arr arr" aria-hidden="true">→</span>
-    </a>; })}
-  </section>}
 </BaseLayout>

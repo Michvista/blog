@@ -1,11 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
-<BaseLayout noindex title="Page not found" description="The requested RumptyCloud Blog page was not found.">
+<BaseLayout bare noindex title="Page not found" description="The requested RumptyCloud Blog page was not found.">
   <section class="wrap error-page">
-    <p class="eyebrow">404</p>
-    <h1>That page drifted away.</h1>
+    <span class="logo-pieces" aria-hidden="true"><span class="p-sky"></span><span class="p-leaf"></span><span class="p-clay"></span><span class="p-cream"></span></span>
+    <h1 class="display">That page drifted away.</h1>
     <p>The URL may have changed, or the page may no longer exist.</p>
-    <a class="btn btn--primary" href="/">Return to the Journal →</a>
+    <div class="error-page__actions">
+      <a class="btn btn--primary" href="/">Back to the blog</a>
+      <a class="btn btn--outline" href="https://rumptycloud.com">Go to RumptyCloud</a>
+    </div>
   </section>
 </BaseLayout>

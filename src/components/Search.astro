@@ -1,11 +1,19 @@
-<dialog class="search" id="search" aria-label="Search notes">
-    <div class="search__panel">
-      <form class="search__bar" role="search" id="search-form">
-        <img src="/journal/icons/search.svg" width="15" height="15" alt="">
-        <input id="q" type="search" placeholder="Search notes" autocomplete="off" spellcheck="false" aria-label="Search notes" aria-controls="results">
-        <button type="button" data-close-search aria-label="Close search"><span aria-hidden="true">×</span></button>
-      </form>
-      <ul class="search__results" id="results"></ul>
-      <p class="search__empty" id="search-empty" hidden>No notes match that yet.</p>
-    </div>
-  </dialog>
+---
+import Icon from "./Icon.astro";
+---
+<dialog class="search" id="search" aria-label="Search posts">
+  <div class="search__panel">
+    <form class="search__bar" role="search" id="search-form">
+      <Icon name="search" />
+      <input id="q" type="search" placeholder="Search posts" autocomplete="off" spellcheck="false" aria-label="Search posts" aria-controls="results">
+      <button class="btn btn--icon btn--ghost" type="button" data-close-search aria-label="Close search"><Icon name="close" /></button>
+    </form>
+    <ul class="search__results" id="results"></ul>
+    <p class="search__empty" id="search-empty" hidden>No posts match that yet.</p>
+  </div>
+  <p class="search__hints" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
+    <span><kbd>↵</kbd> to open</span>
+    <span><kbd>esc</kbd> to close</span>
+  </p>
+</dialog>
